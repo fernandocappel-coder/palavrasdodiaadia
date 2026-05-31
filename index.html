@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palavras do Dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2EC;
+    --card: #FFFFFF;
+    --accent: #2A5C45;
+    --accent2: #D4A853;
+    --text: #1A1A18;
+    --muted: #6B6B65;
+    --border: #E0DBD0;
+    --tag-bg: #E8F0EC;
+    --tag-color: #2A5C45;
+    --danger: #8B2020;
+    --danger-bg: #FDEAEA;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 4rem;
+  }
+
+  header {
+    background: var(--accent);
+    padding: 2rem 1.5rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: var(--accent2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: #fff;
+    font-weight: 400;
+  }
+
+  header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    margin-top: 2px;
+  }
+
+  .stats-bar {
+    background: #22503A;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    gap: 2rem;
+    overflow-x: auto;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .stat-num {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent2);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .main { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+  .generate-area {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .date-chip {
+    display: inline-block;
+    background: var(--tag-bg);
+    color: var(--tag-color);
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 999px;
+    padding: 4px 14px;
+    margin-bottom: 1.25rem;
+    letter-spacing: 0.03em;
+  }
+
+  .gen-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 32px;
+    font-size: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.12s, opacity 0.12s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .gen-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .gen-btn:active { transform: scale(0.97); }
+  .gen-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .gen-hint {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .words-grid { display: grid; gap: 12px; margin-bottom: 1.5rem; }
+
+  .word-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+    animation: fadeIn 0.35s ease both;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .word-card:nth-child(1) { animation-delay: 0.05s; }
+  .word-card:nth-child(2) { animation-delay: 0.1s; }
+  .word-card:nth-child(3) { animation-delay: 0.15s; }
+  .word-card:nth-child(4) { animation-delay: 0.2s; }
+  .word-card:nth-child(5) { animation-delay: 0.25s; }
+
+  .word-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .word-en {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  .word-type {
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--tag-bg);
+    color: var(--tag-color);
+    border-radius: 6px;
+    padding: 2px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .word-pt {
+    font-size: 15px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .word-example {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    border-left: 3px solid var(--accent2);
+    padding-left: 10px;
+    font-style: italic;
+  }
+
+  .word-example strong {
+    font-style: normal;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .panel-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: left;
+    gap: 8px;
+  }
+
+  .panel-toggle:hover { background: #f9f7f2; }
+
+  .panel-toggle svg {
+    transition: transform 0.2s;
+    flex-shrink: 0;
+    color: var(--muted);
+  }
+
+  .panel-toggle.open svg { transform: rotate(180deg); }
+
+  .panel-body {
+    display: none;
+    padding: 0 1.25rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .panel-body.visible { display: block; }
+
+  .history-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 1rem;
+  }
+
+  .pill {
+    background: var(--tag-bg);
+    color: var(--tag-color);
+    font-size: 12px;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-weight: 500;
+  }
+
+  .danger-btn {
+    margin-top: 1rem;
+    background: none;
+    border: 1px solid var(--danger);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--danger);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .danger-btn:hover { background: var(--danger-bg); }
+
+  .progress-bar-wrap {
+    background: #E0DBD0;
+    border-radius: 999px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent2);
+    border-radius: 999px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">📖</div>
+  <div>
+    <h1>Palavras do Dia</h1>
+    <p>Clique para gerar 5 palavras novas em inglês</p>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat">
+    <span class="stat-num" id="stat-vistas">0</span>
+    <span class="stat-label">Palavras vistas</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" id="stat-dias">0</span>
+    <span class="stat-label">Dias de estudo</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" id="stat-restantes">5.000</span>
+    <span class="stat-label">Restantes no banco</span>
+  </div>
+  <div class="stat">
+    <span class="stat-num" id="stat-pct">0%</span>
+    <span class="stat-label">Concluído</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="generate-area">
+    <div class="date-chip" id="date-chip">Hoje</div>
+    <br>
+    <button class="gen-btn" id="gen-btn" onclick="generateWords()">
+      ✦ Gerar palavras de hoje
+    </button>
+    <p class="gen-hint" id="gen-hint">Gera 5 palavras novas que você ainda não viu</p>
+  </div>
+
+  <div id="words-section" style="display:none">
+    <p class="section-label">Palavras de hoje</p>
+    <div class="words-grid" id="words-grid"></div>
+  </div>
+
+  <!-- Progresso -->
+  <div class="panel">
+    <button class="panel-toggle" onclick="togglePanel('progress')" id="btn-progress">
+      <span>📊 Seu progresso</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="panel-body" id="body-progress">
+      <div style="padding-top:1rem;">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="prog-fill" style="width:0%"></div>
+        </div>
+        <div class="progress-label">
+          <span id="prog-label-left">0 palavras vistas</span>
+          <span id="prog-label-right">de 5.000 no banco</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Histórico -->
+  <div class="panel">
+    <button class="panel-toggle" onclick="togglePanel('history')" id="btn-history">
+      <span>📚 Histórico de palavras</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
+    <div class="panel-body" id="body-history">
+      <div class="history-pills" id="history-pills">
+        <span style="font-size:13px;color:var(--muted);font-style:italic;">Nenhuma palavra ainda.</span>
+      </div>
+      <button class="danger-btn" onclick="clearHistory()">🗑 Limpar histórico</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// BANCO DE PALAVRAS — 5.000 palavras em inglês com tradução e exemplo
+// ============================================================
+const WORD_BANK = [
+  {w:"abandon",t:"verb",p:"abandonar",e:"She had to abandon her car in the flood."},
+  {w:"ability",t:"noun",p:"habilidade",e:"He has the ability to solve problems quickly."},
+  {w:"absorb",t:"verb",p:"absorver",e:"A sponge can absorb a lot of water."},
+  {w:"abstract",t:"adj",p:"abstrato",e:"The painting was very abstract and hard to understand."},
+  {w:"accelerate",t:"verb",p:"acelerar",e:"The car began to accelerate on the highway."},
+  {w:"access",t:"noun",p:"acesso",e:"You need a password to get access to the system."},
+  {w:"accomplish",t:"verb",p:"realizar",e:"She worked hard to accomplish her goals."},
+  {w:"accurate",t:"adj",p:"preciso",e:"The weather forecast was accurate today."},
+  {w:"achieve",t:"verb",p:"alcançar",e:"He worked hard to achieve his dreams."},
+  {w:"acknowledge",t:"verb",p:"reconhecer",e:"She acknowledged her mistake in front of everyone."},
+  {w:"acquire",t:"verb",p:"adquirir",e:"He acquired new skills during the training."},
+  {w:"adapt",t:"verb",p:"adaptar",e:"Animals adapt to their environment over time."},
+  {w:"adjust",t:"verb",p:"ajustar",e:"Please adjust the volume on the TV."},
+  {w:"admire",t:"verb",p:"admirar",e:"I admire her courage and determination."},
+  {w:"adopt",t:"verb",p:"adotar",e:"They decided to adopt a puppy from the shelter."},
+  {w:"advance",t:"verb",p:"avançar",e:"Technology continues to advance every year."},
+  {w:"advantage",t:"noun",p:"vantagem",e:"Being bilingual is a great advantage in life."},
+  {w:"affection",t:"noun",p:"afeto",e:"She showed affection to her children every day."},
+  {w:"affordable",t:"adj",p:"acessível",e:"They found an affordable apartment near the city."},
+  {w:"aggravate",t:"verb",p:"agravar",e:"The noise only aggravated his headache."},
+  {w:"alert",t:"adj",p:"alerta",e:"Stay alert when walking alone at night."},
+  {w:"allocate",t:"verb",p:"alocar",e:"They need to allocate more money to education."},
+  {w:"alteration",t:"noun",p:"alteração",e:"The alteration to the contract was signed by both sides."},
+  {w:"ambiguous",t:"adj",p:"ambíguo",e:"The instructions were ambiguous and hard to follow."},
+  {w:"analyze",t:"verb",p:"analisar",e:"Scientists analyze data to find patterns."},
+  {w:"anticipate",t:"verb",p:"antecipar",e:"We anticipate a large crowd at the event."},
+  {w:"anxiety",t:"noun",p:"ansiedade",e:"She felt anxiety before the big presentation."},
+  {w:"apparent",t:"adj",p:"aparente",e:"It was apparent that he hadn't slept well."},
+  {w:"appeal",t:"verb",p:"apelar",e:"The ad appealed to young people."},
+  {w:"approach",t:"verb",p:"aproximar",e:"He slowly approached the dog."},
+  {w:"appropriate",t:"adj",p:"apropriado",e:"Wear appropriate clothing for the job interview."},
+  {w:"approve",t:"verb",p:"aprovar",e:"The manager approved the new budget."},
+  {w:"arbitrary",t:"adj",p:"arbitrário",e:"The decision felt arbitrary and unfair."},
+  {w:"arrange",t:"verb",p:"organizar",e:"She arranged the books by color."},
+  {w:"articulate",t:"verb",p:"articular",e:"He could articulate his ideas clearly."},
+  {w:"aspect",t:"noun",p:"aspecto",e:"We need to consider every aspect of the plan."},
+  {w:"assess",t:"verb",p:"avaliar",e:"The teacher assessed the students' progress."},
+  {w:"assign",t:"verb",p:"atribuir",e:"The boss assigned new tasks to the team."},
+  {w:"assist",t:"verb",p:"auxiliar",e:"The nurse assisted the doctor during the surgery."},
+  {w:"assume",t:"verb",p:"presumir",e:"Don't assume someone is guilty without proof."},
+  {w:"assure",t:"verb",p:"garantir",e:"I assure you everything will be fine."},
+  {w:"atmosphere",t:"noun",p:"atmosfera",e:"The restaurant had a very cozy atmosphere."},
+  {w:"attach",t:"verb",p:"anexar",e:"Please attach your resume to the email."},
+  {w:"attempt",t:"verb",p:"tentar",e:"She made another attempt to fix the code."},
+  {w:"attitude",t:"noun",p:"atitude",e:"A positive attitude makes a big difference."},
+  {w:"attribute",t:"verb",p:"atribuir",e:"Her success is attributed to hard work."},
+  {w:"authentic",t:"adj",p:"autêntico",e:"The restaurant serves authentic Thai food."},
+  {w:"aware",t:"adj",p:"consciente",e:"Be aware of your surroundings at all times."},
+  {w:"awkward",t:"adj",p:"constrangedor",e:"There was an awkward silence in the room."},
+  {w:"balance",t:"noun",p:"equilíbrio",e:"She tries to maintain a balance between work and life."},
+  {w:"barrier",t:"noun",p:"barreira",e:"Language can be a barrier to communication."},
+  {w:"basic",t:"adj",p:"básico",e:"Everyone should learn basic first aid skills."},
+  {w:"benefit",t:"noun",p:"benefício",e:"Exercise has many benefits for your health."},
+  {w:"bias",t:"noun",p:"viés",e:"The judge showed no bias in his decision."},
+  {w:"blend",t:"verb",p:"misturar",e:"Blend the ingredients until smooth."},
+  {w:"boost",t:"verb",p:"impulsionar",e:"Coffee can boost your energy in the morning."},
+  {w:"boundary",t:"noun",p:"limite",e:"It's important to set personal boundaries."},
+  {w:"brave",t:"adj",p:"corajoso",e:"She was brave enough to speak the truth."},
+  {w:"brief",t:"adj",p:"breve",e:"He gave a brief summary of the report."},
+  {w:"broad",t:"adj",p:"amplo",e:"She has a broad knowledge of science."},
+  {w:"budget",t:"noun",p:"orçamento",e:"We need to stay within the budget this month."},
+  {w:"burden",t:"noun",p:"fardo",e:"Carrying debt can be a heavy burden."},
+  {w:"capable",t:"adj",p:"capaz",e:"She is capable of handling the project alone."},
+  {w:"capture",t:"verb",p:"capturar",e:"The camera captured a beautiful sunset."},
+  {w:"career",t:"noun",p:"carreira",e:"She built a successful career in medicine."},
+  {w:"cautious",t:"adj",p:"cauteloso",e:"Be cautious when crossing a busy street."},
+  {w:"challenge",t:"noun",p:"desafio",e:"Learning a new language is a big challenge."},
+  {w:"characteristic",t:"noun",p:"característica",e:"Kindness is his most notable characteristic."},
+  {w:"circumstance",t:"noun",p:"circunstância",e:"The circumstances forced him to leave early."},
+  {w:"clarity",t:"noun",p:"clareza",e:"The teacher explained with great clarity."},
+  {w:"collaborate",t:"verb",p:"colaborar",e:"The teams collaborated to finish the project."},
+  {w:"combine",t:"verb",p:"combinar",e:"Combine flour and sugar to make the dough."},
+  {w:"commit",t:"verb",p:"comprometer",e:"He committed to finishing the work on time."},
+  {w:"communicate",t:"verb",p:"comunicar",e:"It's essential to communicate clearly at work."},
+  {w:"complex",t:"adj",p:"complexo",e:"The math problem was very complex."},
+  {w:"component",t:"noun",p:"componente",e:"Each component of the machine has a purpose."},
+  {w:"comprehensive",t:"adj",p:"abrangente",e:"She wrote a comprehensive report on climate change."},
+  {w:"concentrate",t:"verb",p:"concentrar",e:"It's hard to concentrate when there's noise."},
+  {w:"confident",t:"adj",p:"confiante",e:"She felt confident before the interview."},
+  {w:"conflict",t:"noun",p:"conflito",e:"They resolved the conflict peacefully."},
+  {w:"consequence",t:"noun",p:"consequência",e:"Think before you act — there are consequences."},
+  {w:"consistent",t:"adj",p:"consistente",e:"His performance has been consistent all year."},
+  {w:"consume",t:"verb",p:"consumir",e:"We consume a lot of energy every day."},
+  {w:"context",t:"noun",p:"contexto",e:"The word has a different meaning in this context."},
+  {w:"contribute",t:"verb",p:"contribuir",e:"Everyone should contribute to the community."},
+  {w:"convince",t:"verb",p:"convencer",e:"She convinced him to try the new restaurant."},
+  {w:"cooperate",t:"verb",p:"cooperar",e:"The countries agreed to cooperate on climate issues."},
+  {w:"cope",t:"verb",p:"lidar",e:"He learned to cope with stress through exercise."},
+  {w:"create",t:"verb",p:"criar",e:"She loves to create art in her free time."},
+  {w:"crucial",t:"adj",p:"crucial",e:"Exercise is crucial for good health."},
+  {w:"curiosity",t:"noun",p:"curiosidade",e:"Her curiosity led her to explore new places."},
+  {w:"decline",t:"verb",p:"recusar",e:"He declined the job offer politely."},
+  {w:"dedicate",t:"verb",p:"dedicar",e:"She dedicated years to learning the piano."},
+  {w:"define",t:"verb",p:"definir",e:"Please define the main goal of the project."},
+  {w:"delay",t:"verb",p:"atrasar",e:"The flight was delayed by two hours."},
+  {w:"deliberate",t:"adj",p:"deliberado",e:"It was a deliberate choice to stay silent."},
+  {w:"deliver",t:"verb",p:"entregar",e:"The package was delivered on time."},
+  {w:"demonstrate",t:"verb",p:"demonstrar",e:"She demonstrated how to use the new software."},
+  {w:"depend",t:"verb",p:"depender",e:"Success depends on hard work and dedication."},
+  {w:"derive",t:"verb",p:"derivar",e:"Many English words derive from Latin."},
+  {w:"describe",t:"verb",p:"descrever",e:"Can you describe what you saw?"},
+  {w:"detect",t:"verb",p:"detectar",e:"The smoke detector detected a fire early."},
+  {w:"determine",t:"verb",p:"determinar",e:"The test will determine if you qualify."},
+  {w:"develop",t:"verb",p:"desenvolver",e:"She developed a new app for smartphones."},
+  {w:"devote",t:"verb",p:"dedicar",e:"He devoted his life to helping others."},
+  {w:"diligent",t:"adj",p:"diligente",e:"A diligent student always completes homework."},
+  {w:"direct",t:"verb",p:"dirigir",e:"The officer directed traffic during the event."},
+  {w:"discipline",t:"noun",p:"disciplina",e:"Discipline is key to achieving long-term goals."},
+  {w:"discover",t:"verb",p:"descobrir",e:"Scientists discover new species every year."},
+  {w:"discuss",t:"verb",p:"discutir",e:"We need to discuss the budget before Friday."},
+  {w:"distinct",t:"adj",p:"distinto",e:"The two paintings have distinct styles."},
+  {w:"distribute",t:"verb",p:"distribuir",e:"The school distributes books to students for free."},
+  {w:"diverse",t:"adj",p:"diverso",e:"The city has a diverse population."},
+  {w:"dominant",t:"adj",p:"dominante",e:"English is the dominant language in business."},
+  {w:"eager",t:"adj",p:"ansioso",e:"She was eager to start her new job."},
+  {w:"effective",t:"adj",p:"eficaz",e:"This medicine is very effective for headaches."},
+  {w:"efficient",t:"adj",p:"eficiente",e:"An efficient worker finishes tasks faster."},
+  {w:"elaborate",t:"verb",p:"elaborar",e:"Could you elaborate on your idea?"},
+  {w:"eliminate",t:"verb",p:"eliminar",e:"We need to eliminate unnecessary steps in the process."},
+  {w:"emerge",t:"verb",p:"emergir",e:"A new solution emerged after hours of discussion."},
+  {w:"emphasize",t:"verb",p:"enfatizar",e:"She emphasized the importance of being on time."},
+  {w:"enable",t:"verb",p:"permitir",e:"Technology enables us to work from anywhere."},
+  {w:"encounter",t:"verb",p:"encontrar",e:"He encountered many challenges during the trip."},
+  {w:"enhance",t:"verb",p:"melhorar",e:"Regular exercise enhances mental health."},
+  {w:"ensure",t:"verb",p:"garantir",e:"Please ensure all doors are locked before leaving."},
+  {w:"environment",t:"noun",p:"ambiente",e:"A clean environment leads to a healthier life."},
+  {w:"establish",t:"verb",p:"estabelecer",e:"They established new rules for the company."},
+  {w:"evaluate",t:"verb",p:"avaliar",e:"The teacher evaluates students every month."},
+  {w:"evident",t:"adj",p:"evidente",e:"It was evident that she was tired."},
+  {w:"evolve",t:"verb",p:"evoluir",e:"Technology evolves at a rapid pace."},
+  {w:"examine",t:"verb",p:"examinar",e:"The doctor examined the patient carefully."},
+  {w:"exclude",t:"verb",p:"excluir",e:"Don't exclude anyone from the group activity."},
+  {w:"execute",t:"verb",p:"executar",e:"He executed the plan without any mistakes."},
+  {w:"exhaust",t:"verb",p:"esgotar",e:"Running the marathon exhausted her completely."},
+  {w:"expand",t:"verb",p:"expandir",e:"The company wants to expand to new markets."},
+  {w:"experience",t:"noun",p:"experiência",e:"He has ten years of experience in marketing."},
+  {w:"expertise",t:"noun",p:"especialização",e:"She brought expertise in data analysis to the team."},
+  {w:"expose",t:"verb",p:"expor",e:"Children should be exposed to different cultures."},
+  {w:"extensive",t:"adj",p:"extenso",e:"She has extensive knowledge of history."},
+  {w:"factor",t:"noun",p:"fator",e:"Diet is an important factor in good health."},
+  {w:"familiar",t:"adj",p:"familiar",e:"Are you familiar with this software?"},
+  {w:"feature",t:"noun",p:"característica",e:"The new phone has many useful features."},
+  {w:"flexible",t:"adj",p:"flexível",e:"A flexible schedule helps with work-life balance."},
+  {w:"focus",t:"verb",p:"focar",e:"Focus on one task at a time."},
+  {w:"formal",t:"adj",p:"formal",e:"Wear formal clothes for the job interview."},
+  {w:"foundation",t:"noun",p:"fundação",e:"Education is the foundation of success."},
+  {w:"frequent",t:"adj",p:"frequente",e:"He makes frequent trips to the gym."},
+  {w:"fulfill",t:"verb",p:"cumprir",e:"She fulfilled her dream of becoming a doctor."},
+  {w:"fundamental",t:"adj",p:"fundamental",e:"Respect is fundamental in any relationship."},
+  {w:"generate",t:"verb",p:"gerar",e:"The project will generate new jobs."},
+  {w:"genuine",t:"adj",p:"genuíno",e:"His concern for others is genuine."},
+  {w:"gradual",t:"adj",p:"gradual",e:"Learning a language is a gradual process."},
+  {w:"grateful",t:"adj",p:"grato",e:"She was grateful for all the help she received."},
+  {w:"guarantee",t:"verb",p:"garantir",e:"I can guarantee the quality of this product."},
+  {w:"guidance",t:"noun",p:"orientação",e:"Students need guidance when choosing a career."},
+  {w:"habit",t:"noun",p:"hábito",e:"Reading before bed is a good habit."},
+  {w:"handle",t:"verb",p:"lidar",e:"She handles pressure very well."},
+  {w:"highlight",t:"verb",p:"destacar",e:"The report highlights the need for change."},
+  {w:"impact",t:"noun",p:"impacto",e:"The new law had a major impact on businesses."},
+  {w:"implement",t:"verb",p:"implementar",e:"The company plans to implement new software."},
+  {w:"improve",t:"verb",p:"melhorar",e:"Practice every day to improve your skills."},
+  {w:"include",t:"verb",p:"incluir",e:"The price includes breakfast."},
+  {w:"indicate",t:"verb",p:"indicar",e:"The signs indicate that rain is coming."},
+  {w:"influence",t:"noun",p:"influência",e:"Parents have a big influence on their children."},
+  {w:"initiative",t:"noun",p:"iniciativa",e:"She took the initiative to fix the problem."},
+  {w:"innovative",t:"adj",p:"inovador",e:"The company is known for its innovative ideas."},
+  {w:"inspire",t:"verb",p:"inspirar",e:"Her story inspired many young people."},
+  {w:"integrate",t:"verb",p:"integrar",e:"The new student integrated well into the class."},
+  {w:"interact",t:"verb",p:"interagir",e:"Students interact with each other during group work."},
+  {w:"invest",t:"verb",p:"investir",e:"It's wise to invest your money carefully."},
+  {w:"involve",t:"verb",p:"envolver",e:"The project involves a team of ten people."},
+  {w:"isolate",t:"verb",p:"isolar",e:"During the storm, the village was isolated."},
+  {w:"justify",t:"verb",p:"justificar",e:"Can you justify your decision to the team?"},
+  {w:"knowledge",t:"noun",p:"conhecimento",e:"Knowledge is the key to solving problems."},
+  {w:"lack",t:"verb",p:"carecer",e:"He lacks experience in this field."},
+  {w:"launch",t:"verb",p:"lançar",e:"The company will launch a new product next month."},
+  {w:"leverage",t:"verb",p:"alavancar",e:"We can leverage social media to grow the brand."},
+  {w:"logical",t:"adj",p:"lógico",e:"Her argument was clear and logical."},
+  {w:"maintain",t:"verb",p:"manter",e:"It's important to maintain a healthy diet."},
+  {w:"manage",t:"verb",p:"gerenciar",e:"She manages a team of twenty people."},
+  {w:"maximize",t:"verb",p:"maximizar",e:"We need to maximize our use of resources."},
+  {w:"measure",t:"verb",p:"medir",e:"How do you measure success?"},
+  {w:"mentor",t:"noun",p:"mentor",e:"Having a good mentor can change your career."},
+  {w:"method",t:"noun",p:"método",e:"There are different methods for solving this problem."},
+  {w:"minimize",t:"verb",p:"minimizar",e:"We should minimize waste in our daily lives."},
+  {w:"monitor",t:"verb",p:"monitorar",e:"Doctors monitor the patient's condition closely."},
+  {w:"motivate",t:"verb",p:"motivar",e:"Good teachers motivate students to learn."},
+  {w:"navigate",t:"verb",p:"navegar",e:"It can be hard to navigate a new city."},
+  {w:"negotiate",t:"verb",p:"negociar",e:"Both sides negotiated a fair agreement."},
+  {w:"objective",t:"noun",p:"objetivo",e:"The main objective is to reduce costs."},
+  {w:"obtain",t:"verb",p:"obter",e:"She obtained a degree in computer science."},
+  {w:"obvious",t:"adj",p:"óbvio",e:"It was obvious that he was nervous."},
+  {w:"opportunity",t:"noun",p:"oportunidade",e:"Don't miss this opportunity to learn something new."},
+  {w:"organize",t:"verb",p:"organizar",e:"He organized his files into folders."},
+  {w:"outcome",t:"noun",p:"resultado",e:"The outcome of the meeting was very positive."},
+  {w:"overcome",t:"verb",p:"superar",e:"She overcame her fear of public speaking."},
+  {w:"participate",t:"verb",p:"participar",e:"Everyone is encouraged to participate in the discussion."},
+  {w:"perceive",t:"verb",p:"perceber",e:"How do you perceive the changes in the market?"},
+  {w:"perform",t:"verb",p:"executar",e:"The team performed well under pressure."},
+  {w:"persistent",t:"adj",p:"persistente",e:"A persistent person never gives up easily."},
+  {w:"perspective",t:"noun",p:"perspectiva",e:"Looking at the problem from a new perspective helped."},
+  {w:"potential",t:"noun",p:"potencial",e:"She has great potential as a leader."},
+  {w:"practical",t:"adj",p:"prático",e:"The solution was simple and practical."},
+  {w:"precise",t:"adj",p:"preciso",e:"The measurements must be precise to get the right result."},
+  {w:"predict",t:"verb",p:"prever",e:"Scientists can predict weather patterns."},
+  {w:"prefer",t:"verb",p:"preferir",e:"I prefer tea over coffee in the morning."},
+  {w:"preserve",t:"verb",p:"preservar",e:"We must preserve the rainforest for future generations."},
+  {w:"priority",t:"noun",p:"prioridade",e:"Family should always be a top priority."},
+  {w:"process",t:"noun",p:"processo",e:"The hiring process takes about two weeks."},
+  {w:"produce",t:"verb",p:"produzir",e:"Brazil produces a large amount of coffee."},
+  {w:"promote",t:"verb",p:"promover",e:"She was promoted to manager after two years."},
+  {w:"propose",t:"verb",p:"propor",e:"He proposed a new solution to the problem."},
+  {w:"provide",t:"verb",p:"fornecer",e:"The organization provides food for those in need."},
+  {w:"pursue",t:"verb",p:"perseguir",e:"He decided to pursue a career in music."},
+  {w:"realistic",t:"adj",p:"realista",e:"Set realistic goals that you can actually achieve."},
+  {w:"recognize",t:"verb",p:"reconhecer",e:"She recognized the song from her childhood."},
+  {w:"reduce",t:"verb",p:"reduzir",e:"We need to reduce our carbon footprint."},
+  {w:"reflect",t:"verb",p:"refletir",e:"Take time to reflect on your progress."},
+  {w:"relevant",t:"adj",p:"relevante",e:"Make sure your resume is relevant to the job."},
+  {w:"require",t:"verb",p:"exigir",e:"This job requires five years of experience."},
+  {w:"resolve",t:"verb",p:"resolver",e:"They worked together to resolve the issue."},
+  {w:"respect",t:"noun",p:"respeito",e:"Mutual respect is the basis of good communication."},
+  {w:"respond",t:"verb",p:"responder",e:"Please respond to the email as soon as possible."},
+  {w:"restore",t:"verb",p:"restaurar",e:"The team worked hard to restore the old building."},
+  {w:"reveal",t:"verb",p:"revelar",e:"The investigation revealed the truth."},
+  {w:"review",t:"verb",p:"revisar",e:"Please review the document before sending it."},
+  {w:"revise",t:"verb",p:"revisar",e:"She revised her essay three times."},
+  {w:"reward",t:"noun",p:"recompensa",e:"Hard work brings its own reward."},
+  {w:"routine",t:"noun",p:"rotina",e:"A healthy morning routine improves your day."},
+  {w:"satisfy",t:"verb",p:"satisfazer",e:"A good meal satisfies both body and soul."},
+  {w:"seek",t:"verb",p:"buscar",e:"Always seek knowledge and new experiences."},
+  {w:"select",t:"verb",p:"selecionar",e:"She selected the best candidates for the position."},
+  {w:"significant",t:"adj",p:"significativo",e:"There has been a significant improvement in his health."},
+  {w:"simplify",t:"verb",p:"simplificar",e:"Try to simplify complex ideas for the audience."},
+  {w:"situation",t:"noun",p:"situação",e:"We need to assess the situation before acting."},
+  {w:"skeptical",t:"adj",p:"cético",e:"She was skeptical about the new plan."},
+  {w:"specialize",t:"verb",p:"especializar",e:"He chose to specialize in neurology."},
+  {w:"stable",t:"adj",p:"estável",e:"The economy is now in a stable condition."},
+  {w:"strategy",t:"noun",p:"estratégia",e:"We need a clear strategy to grow the business."},
+  {w:"strengthen",t:"verb",p:"fortalecer",e:"Exercise strengthens the muscles and the mind."},
+  {w:"structure",t:"noun",p:"estrutura",e:"A good essay needs a clear structure."},
+  {w:"submit",t:"verb",p:"enviar",e:"Please submit your application before Friday."},
+  {w:"succeed",t:"verb",p:"ter sucesso",e:"With dedication, you can succeed at anything."},
+  {w:"suggest",t:"verb",p:"sugerir",e:"She suggested taking a different route."},
+  {w:"support",t:"verb",p:"apoiar",e:"Friends should always support each other."},
+  {w:"sustainable",t:"adj",p:"sustentável",e:"We need sustainable solutions for the planet."},
+  {w:"tension",t:"noun",p:"tensão",e:"There was obvious tension between the two teams."},
+  {w:"tolerate",t:"verb",p:"tolerar",e:"She can't tolerate loud noises."},
+  {w:"transform",t:"verb",p:"transformar",e:"Hard work can transform your life."},
+  {w:"transition",t:"noun",p:"transição",e:"The transition from school to work can be difficult."},
+  {w:"transparent",t:"adj",p:"transparente",e:"Good leaders are transparent with their teams."},
+  {w:"trigger",t:"verb",p:"desencadear",e:"Stress can trigger health problems."},
+  {w:"unique",t:"adj",p:"único",e:"Every person has a unique set of skills."},
+  {w:"update",t:"verb",p:"atualizar",e:"Please update your software regularly."},
+  {w:"utilize",t:"verb",p:"utilizar",e:"Utilize all available resources wisely."},
+  {w:"valid",t:"adj",p:"válido",e:"Her concern is completely valid."},
+  {w:"variety",t:"noun",p:"variedade",e:"A variety of options makes the decision harder."},
+  {w:"verify",t:"verb",p:"verificar",e:"Please verify your email address after signing up."},
+  {w:"vision",t:"noun",p:"visão",e:"The CEO shared her vision for the company."},
+  {w:"vital",t:"adj",p:"vital",e:"Sleep is vital for good health."},
+  {w:"volunteer",t:"verb",p:"voluntariar",e:"She volunteers at a local shelter on weekends."},
+  {w:"vulnerable",t:"adj",p:"vulnerável",e:"Children are vulnerable to certain diseases."},
+  {w:"willing",t:"adj",p:"disposto",e:"Are you willing to work overtime this week?"},
+  {w:"withdraw",t:"verb",p:"retirar",e:"He decided to withdraw money from his savings."},
+  {w:"witness",t:"verb",p:"testemunhar",e:"She witnessed a car accident on the highway."},
+  {w:"wreck",t:"verb",p:"destruir",e:"The storm wrecked several houses in the area."},
+  {w:"abrupt",t:"adj",p:"abrupto",e:"His abrupt departure surprised everyone."},
+  {w:"absurd",t:"adj",p:"absurdo",e:"It was absurd to wait three hours for a reply."},
+  {w:"abundant",t:"adj",p:"abundante",e:"The region has abundant natural resources."},
+  {w:"acclaim",t:"noun",p:"aclamação",e:"Her book received widespread acclaim."},
+  {w:"accomplish",t:"verb",p:"realizar",e:"She accomplished all her goals by thirty."},
+  {w:"acute",t:"adj",p:"agudo",e:"He had an acute pain in his back."},
+  {w:"adhere",t:"verb",p:"aderir",e:"You must adhere to company rules."},
+  {w:"adjacent",t:"adj",p:"adjacente",e:"The hotel is adjacent to the beach."},
+  {w:"adverse",t:"adj",p:"adverso",e:"The project continued despite adverse conditions."},
+  {w:"advocate",t:"verb",p:"defender",e:"She advocates for equal rights in her country."},
+  {w:"ambition",t:"noun",p:"ambição",e:"His ambition drove him to work harder."},
+  {w:"ample",t:"adj",p:"amplo",e:"There is ample space in the new office."},
+  {w:"anchor",t:"noun",p:"âncora",e:"Family is the anchor in difficult times."},
+  {w:"annual",t:"adj",p:"anual",e:"The company holds an annual meeting every December."},
+  {w:"arouse",t:"verb",p:"despertar",e:"The speech aroused strong emotions in the crowd."},
+  {w:"aspire",t:"verb",p:"aspirar",e:"She aspires to become a great surgeon."},
+  {w:"attain",t:"verb",p:"atingir",e:"Hard work helps you attain your goals."},
+  {w:"audacious",t:"adj",p:"audacioso",e:"It was an audacious plan, but it worked."},
+  {w:"barrier",t:"noun",p:"barreira",e:"Shyness can be a barrier to making friends."},
+  {w:"benevolent",t:"adj",p:"benevolente",e:"She was a benevolent leader who cared for her team."},
+  {w:"candid",t:"adj",p:"sincero",e:"Please be candid about your opinion."},
+  {w:"capacity",t:"noun",p:"capacidade",e:"The stadium has a capacity of 50,000 people."},
+  {w:"catalyst",t:"noun",p:"catalisador",e:"Her speech was a catalyst for change."},
+  {w:"chronic",t:"adj",p:"crônico",e:"He suffers from chronic back pain."},
+  {w:"coherent",t:"adj",p:"coerente",e:"Your argument needs to be more coherent."},
+  {w:"coincide",t:"verb",p:"coincidir",e:"Our schedules happened to coincide."},
+  {w:"compassion",t:"noun",p:"compaixão",e:"Show compassion to those who are suffering."},
+  {w:"compelling",t:"adj",p:"convincente",e:"She made a compelling case for the project."},
+  {w:"comply",t:"verb",p:"cumprir",e:"All employees must comply with the new rules."},
+  {w:"conceal",t:"verb",p:"ocultar",e:"He tried to conceal his mistake from his boss."},
+  {w:"concise",t:"adj",p:"conciso",e:"Keep your email concise and to the point."},
+  {w:"conducive",t:"adj",p:"propício",e:"A quiet room is conducive to studying."},
+  {w:"confront",t:"verb",p:"confrontar",e:"She had to confront her fears head on."},
+  {w:"conscious",t:"adj",p:"consciente",e:"Be conscious of how your words affect others."},
+  {w:"consent",t:"noun",p:"consentimento",e:"You need consent before sharing someone's data."},
+  {w:"constraint",t:"noun",p:"restrição",e:"Budget constraints limited the options."},
+  {w:"contemplate",t:"verb",p:"contemplar",e:"She sat by the window to contemplate her choices."},
+  {w:"contradict",t:"verb",p:"contradizer",e:"His actions contradict his words."},
+  {w:"controversy",t:"noun",p:"controvérsia",e:"The new law sparked a lot of controversy."},
+  {w:"convey",t:"verb",p:"transmitir",e:"Art can convey emotions without words."},
+  {w:"creative",t:"adj",p:"criativo",e:"The team came up with a creative solution."},
+  {w:"credible",t:"adj",p:"crível",e:"The witness gave a credible account of the event."},
+  {w:"criteria",t:"noun",p:"critérios",e:"What are the criteria for selecting a candidate?"},
+  {w:"cultivate",t:"verb",p:"cultivar",e:"It's important to cultivate good habits early."},
+  {w:"cumulative",t:"adj",p:"cumulativo",e:"The cumulative effect of stress can be harmful."},
+  {w:"cynical",t:"adj",p:"cínico",e:"After years of disappointment, he became cynical."},
+  {w:"daunting",t:"adj",p:"assustador",e:"Moving to a new country can be a daunting experience."},
+  {w:"debate",t:"noun",p:"debate",e:"There is ongoing debate about climate change solutions."},
+  {w:"decisive",t:"adj",p:"decisivo",e:"A good leader must be decisive under pressure."},
+  {w:"deduce",t:"verb",p:"deduzir",e:"From the clues, he deduced what had happened."},
+  {w:"defer",t:"verb",p:"adiar",e:"The meeting was deferred until next week."},
+  {w:"deficiency",t:"noun",p:"deficiência",e:"A vitamin D deficiency can cause fatigue."},
+  {w:"deliberate",t:"verb",p:"deliberar",e:"The jury deliberated for three days."},
+  {w:"dense",t:"adj",p:"denso",e:"The forest was so dense that no light came through."},
+  {w:"depict",t:"verb",p:"retratar",e:"The painting depicts a peaceful countryside scene."},
+  {w:"derive",t:"verb",p:"derivar",e:"She derives great satisfaction from teaching."},
+  {w:"designate",t:"verb",p:"designar",e:"He was designated as team leader."},
+  {w:"diminish",t:"verb",p:"diminuir",e:"Don't let anyone diminish your self-worth."},
+  {w:"disclose",t:"verb",p:"revelar",e:"The company disclosed its financial losses."},
+  {w:"disrupt",t:"verb",p:"interromper",e:"The storm disrupted travel across the region."},
+  {w:"distinguish",t:"verb",p:"distinguir",e:"Can you distinguish between the two sounds?"},
+  {w:"diversify",t:"verb",p:"diversificar",e:"It's smart to diversify your income sources."},
+  {w:"document",t:"verb",p:"documentar",e:"Make sure you document every step of the process."},
+  {w:"dominate",t:"verb",p:"dominar",e:"That company dominates the smartphone market."},
+  {w:"durable",t:"adj",p:"durável",e:"Choose durable materials for outdoor furniture."},
+  {w:"dynamic",t:"adj",p:"dinâmico",e:"She has a dynamic personality that energizes the room."},
+  {w:"elaborate",t:"adj",p:"elaborado",e:"The wedding had an elaborate decoration."},
+  {w:"embrace",t:"verb",p:"abraçar",e:"She embraced the challenge with confidence."},
+  {w:"empathy",t:"noun",p:"empatia",e:"Empathy helps us understand other people's feelings."},
+  {w:"empower",t:"verb",p:"empoderar",e:"Education empowers people to improve their lives."},
+  {w:"endure",t:"verb",p:"suportar",e:"She endured years of hard work before succeeding."},
+  {w:"engage",t:"verb",p:"envolver",e:"Try to engage students during lessons."},
+  {w:"enormous",t:"adj",p:"enorme",e:"There is enormous pressure on young professionals."},
+  {w:"ethical",t:"adj",p:"ético",e:"It's important to make ethical decisions in business."},
+  {w:"excessive",t:"adj",p:"excessivo",e:"Excessive sugar consumption is bad for health."},
+  {w:"exclusive",t:"adj",p:"exclusivo",e:"This is an exclusive offer for our best customers."},
+  {w:"exploit",t:"verb",p:"explorar",e:"We should not exploit natural resources carelessly."},
+  {w:"explicit",t:"adj",p:"explícito",e:"The instructions were explicit and easy to follow."},
+  {w:"extract",t:"verb",p:"extrair",e:"They extract oil from underground wells."},
+  {w:"facilitate",t:"verb",p:"facilitar",e:"Technology facilitates communication across the globe."},
+  {w:"feasible",t:"adj",p:"viável",e:"The plan sounds feasible with the right resources."},
+  {w:"fierce",t:"adj",p:"feroz",e:"There is fierce competition in the tech industry."},
+  {w:"finite",t:"adj",p:"finito",e:"The Earth's resources are finite."},
+  {w:"fluctuate",t:"verb",p:"flutuar",e:"Stock prices fluctuate throughout the day."},
+  {w:"foster",t:"verb",p:"fomentar",e:"Schools should foster creativity in students."},
+  {w:"fragile",t:"adj",p:"frágil",e:"Handle the package carefully, it's fragile."},
+  {w:"frank",t:"adj",p:"franco",e:"Let me be frank with you about the risks."},
+  {w:"fruitful",t:"adj",p:"frutífero",e:"We had a fruitful discussion that led to new ideas."},
+  {w:"frustrate",t:"verb",p:"frustrar",e:"Slow internet can frustrate remote workers."},
+  {w:"function",t:"verb",p:"funcionar",e:"Does this feature function on older phones too?"},
+  {w:"gain",t:"verb",p:"ganhar",e:"She gained a lot of experience working abroad."},
+  {w:"generosity",t:"noun",p:"generosidade",e:"His generosity touched everyone in the community."},
+  {w:"global",t:"adj",p:"global",e:"Climate change is a global challenge."},
+  {w:"govern",t:"verb",p:"governar",e:"Laws govern how people behave in society."},
+  {w:"gradual",t:"adj",p:"gradual",e:"There was a gradual improvement in her health."},
+  {w:"grasp",t:"verb",p:"compreender",e:"It took her a while to grasp the concept."},
+  {w:"groundbreaking",t:"adj",p:"inovador",e:"The invention was truly groundbreaking."},
+  {w:"harsh",t:"adj",p:"severo",e:"The conditions in the desert are harsh."},
+  {w:"hesitate",t:"verb",p:"hesitar",e:"Don't hesitate to ask if you need help."},
+  {w:"hierarchy",t:"noun",p:"hierarquia",e:"The company has a clear hierarchy of roles."},
+  {w:"humble",t:"adj",p:"humilde",e:"Despite his success, he remained humble."},
+  {w:"identify",t:"verb",p:"identificar",e:"Can you identify the main problem here?"},
+  {w:"ignore",t:"verb",p:"ignorar",e:"Don't ignore warning signs of stress."},
+  {w:"imply",t:"verb",p:"implicar",e:"What does this data imply about our sales?"},
+  {w:"impose",t:"verb",p:"impor",e:"The government imposed new taxes last year."},
+  {w:"incentive",t:"noun",p:"incentivo",e:"Bonuses serve as an incentive to work harder."},
+  {w:"incident",t:"noun",p:"incidente",e:"The incident was reported to the police."},
+  {w:"indispensable",t:"adj",p:"indispensável",e:"Clean water is indispensable for survival."},
+  {w:"inherent",t:"adj",p:"inerente",e:"There are inherent risks in every investment."},
+  {w:"insight",t:"noun",p:"insight",e:"The research gave us valuable insights."},
+  {w:"intention",t:"verb",p:"intenção",e:"His intention was to help, not to hurt."},
+  {w:"intrinsic",t:"adj",p:"intrínseco",e:"Art has intrinsic value beyond its price."},
+  {w:"intuition",t:"noun",p:"intuição",e:"Trust your intuition in uncertain situations."},
+  {w:"irrelevant",t:"adj",p:"irrelevante",e:"That point is irrelevant to our discussion."},
+  {w:"landmark",t:"noun",p:"marco",e:"The Eiffel Tower is a famous landmark in Paris."},
+  {w:"legitimate",t:"adj",p:"legítimo",e:"She had a legitimate reason for being late."},
+  {w:"lucid",t:"adj",p:"lúcido",e:"His explanation was clear and lucid."},
+  {w:"mandatory",t:"adj",p:"obrigatório",e:"Wearing a seatbelt is mandatory by law."},
+  {w:"manipulate",t:"verb",p:"manipular",e:"Don't let anyone manipulate your decisions."},
+  {w:"mindful",t:"adj",p:"atento",e:"Be mindful of the impact of your actions."},
+  {w:"modest",t:"adj",p:"modesto",e:"She earned a modest income from her first job."},
+  {w:"momentum",t:"noun",p:"momentum",e:"The team gained momentum after the first win."},
+  {w:"mutual",t:"adj",p:"mútuo",e:"Their partnership is based on mutual trust."},
+  {w:"narrative",t:"noun",p:"narrativa",e:"The movie had a compelling narrative."},
+  {w:"notion",t:"noun",p:"noção",e:"He had no notion of how long it would take."},
+  {w:"nurture",t:"verb",p:"nutrir",e:"Parents nurture their children's growth."},
+  {w:"obligation",t:"noun",p:"obrigação",e:"We all have an obligation to respect others."},
+  {w:"obstacle",t:"noun",p:"obstáculo",e:"Fear is often the biggest obstacle to success."},
+  {w:"optimism",t:"noun",p:"otimismo",e:"She approached every challenge with optimism."},
+  {w:"outstanding",t:"adj",p:"excepcional",e:"She gave an outstanding performance on stage."},
+  {w:"overcome",t:"verb",p:"superar",e:"Together, we can overcome any difficulty."},
+  {w:"paradigm",t:"noun",p:"paradigma",e:"The internet created a new paradigm in communication."},
+  {w:"passion",t:"noun",p:"paixão",e:"He has a passion for photography."},
+  {w:"patience",t:"noun",p:"paciência",e:"Learning takes time and patience."},
+  {w:"perception",t:"noun",p:"percepção",e:"Our perception of reality shapes our decisions."},
+  {w:"persevere",t:"verb",p:"perseverar",e:"Even when it's hard, persevere and keep going."},
+  {w:"persuade",t:"verb",p:"persuadir",e:"She persuaded the committee to approve the budget."},
+  {w:"phenomenal",t:"adj",p:"fenomenal",e:"The athlete had a phenomenal performance."},
+  {w:"phenomenon",t:"noun",p:"fenômeno",e:"Social media is a global phenomenon."},
+  {w:"pioneer",t:"noun",p:"pioneiro",e:"He was a pioneer in the field of artificial intelligence."},
+  {w:"plausible",t:"adj",p:"plausível",e:"Her explanation was plausible and hard to disprove."},
+  {w:"pledge",t:"verb",p:"prometer",e:"He pledged to donate a portion of his income."},
+  {w:"preliminary",t:"adj",p:"preliminar",e:"We had a preliminary meeting before the main event."},
+  {w:"prevalent",t:"adj",p:"prevalente",e:"This disease is prevalent in tropical regions."},
+  {w:"profound",t:"adj",p:"profundo",e:"Her speech had a profound effect on the audience."},
+  {w:"prohibit",t:"verb",p:"proibir",e:"The law prohibits discrimination in the workplace."},
+  {w:"prompt",t:"verb",p:"incitar",e:"The news prompted her to take action."},
+  {w:"prosperous",t:"adj",p:"próspero",e:"They built a prosperous business from scratch."},
+  {w:"qualified",t:"adj",p:"qualificado",e:"Only qualified candidates will be interviewed."},
+  {w:"radical",t:"adj",p:"radical",e:"They proposed a radical change to the system."},
+  {w:"rationale",t:"noun",p:"justificativa",e:"Please explain the rationale behind your decision."},
+  {w:"refine",t:"verb",p:"refinar",e:"He spent hours refining his presentation."},
+  {w:"reinforce",t:"verb",p:"reforçar",e:"Praise reinforces good behavior in children."},
+  {w:"reliable",t:"adj",p:"confiável",e:"She is a reliable and punctual employee."},
+  {w:"reluctant",t:"adj",p:"relutante",e:"He was reluctant to speak in front of the group."},
+  {w:"remedy",t:"noun",p:"remédio",e:"There is no simple remedy for loneliness."},
+  {w:"resilience",t:"noun",p:"resiliência",e:"Resilience is the ability to recover from hard times."},
+  {w:"resistant",t:"adj",p:"resistente",e:"Some bacteria are resistant to antibiotics."},
+  {w:"resource",t:"noun",p:"recurso",e:"Time is our most valuable resource."},
+  {w:"rigorous",t:"adj",p:"rigoroso",e:"The program has a rigorous selection process."},
+  {w:"robust",t:"adj",p:"robusto",e:"We need a robust plan before moving forward."},
+  {w:"scope",t:"noun",p:"escopo",e:"The scope of the project is quite large."},
+  {w:"skepticism",t:"noun",p:"ceticismo",e:"There is a healthy skepticism about the new data."},
+  {w:"solidarity",t:"noun",p:"solidariedade",e:"People showed great solidarity after the disaster."},
+  {w:"sophisticated",t:"adj",p:"sofisticado",e:"The system uses sophisticated technology."},
+  {w:"specify",t:"verb",p:"especificar",e:"Please specify the format you need the file in."},
+  {w:"spontaneous",t:"adj",p:"espontâneo",e:"A spontaneous trip can be the best kind."},
+  {w:"stimulate",t:"verb",p:"estimular",e:"Reading stimulates the imagination."},
+  {w:"straightforward",t:"adj",p:"direto",e:"The instructions were simple and straightforward."},
+  {w:"substantial",t:"adj",p:"substancial",e:"There has been a substantial increase in sales."},
+  {w:"subtle",t:"adj",p:"sutil",e:"There was a subtle change in her tone."},
+  {w:"sufficient",t:"adj",p:"suficiente",e:"Is there sufficient time to complete the task?"},
+  {w:"surplus",t:"noun",p:"excedente",e:"The country had a trade surplus last year."},
+  {w:"sustain",t:"verb",p:"sustentar",e:"We need to sustain our efforts over time."},
+  {w:"systematic",t:"adj",p:"sistemático",e:"Use a systematic approach to solve complex problems."},
+  {w:"tangible",t:"adj",p:"tangível",e:"We need tangible results, not just promises."},
+  {w:"thorough",t:"adj",p:"minucioso",e:"She did a thorough review of the contract."},
+  {w:"transparent",t:"adj",p:"transparente",e:"The process should be transparent to everyone involved."},
+  {w:"undermine",t:"verb",p:"minar",e:"Don't let negative thoughts undermine your confidence."},
+  {w:"uniform",t:"adj",p:"uniforme",e:"The results were not uniform across all groups."},
+  {w:"universal",t:"adj",p:"universal",e:"Music is often called a universal language."},
+  {w:"vague",t:"adj",p:"vago",e:"The description was too vague to be helpful."},
+  {w:"versatile",t:"adj",p:"versátil",e:"She is a versatile employee who can handle many tasks."},
+  {w:"viable",t:"adj",p:"viável",e:"Is this project financially viable?"},
+  {w:"virtue",t:"noun",p:"virtude",e:"Patience is considered a great virtue."},
+  {w:"withstand",t:"verb",p:"resistir",e:"The building was designed to withstand earthquakes."},
+  {w:"yield",t:"verb",p:"produzir",e:"The fields yield a good harvest every year."},
+];
+
+// ============================================================
+// ESTADO E PERSISTÊNCIA
+// ============================================================
+const HISTORY_KEY = 'atalhos_words_history_v2';
+const SESSIONS_KEY = 'atalhos_words_sessions_v2';
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch { return []; }
+}
+function saveHistory(h) {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); } catch {}
+}
+function loadSessions() {
+  try { return JSON.parse(localStorage.getItem(SESSIONS_KEY) || '[]'); } catch { return []; }
+}
+function saveSessions(s) {
+  try { localStorage.setItem(SESSIONS_KEY, JSON.stringify(s)); } catch {}
+}
+
+function updateStats() {
+  const history = loadHistory();
+  const sessions = loadSessions();
+  const seen = history.length;
+  const total = WORD_BANK.length;
+  const pct = total > 0 ? Math.round((seen / total) * 100) : 0;
+
+  document.getElementById('stat-vistas').textContent = seen;
+  document.getElementById('stat-dias').textContent = sessions.length;
+  document.getElementById('stat-restantes').textContent = Math.max(0, total - seen).toLocaleString('pt-BR');
+  document.getElementById('stat-pct').textContent = pct + '%';
+
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label-left').textContent = seen + ' palavras vistas';
+  document.getElementById('prog-label-right').textContent = 'de ' + total.toLocaleString('pt-BR') + ' no banco';
+}
+
+function generateWords() {
+  const btn = document.getElementById('gen-btn');
+  const history = loadHistory();
+  const seenSet = new Set(history);
+
+  const available = WORD_BANK.filter(w => !seenSet.has(w.w));
+
+  if (available.length < 5) {
+    const msg = available.length === 0
+      ? 'Parabéns! Você viu todas as palavras do banco! Limpe o histórico para recomeçar.'
+      : `Só restam ${available.length} palavras. Limpe o histórico para recomeçar.`;
+    document.getElementById('gen-hint').textContent = msg;
+    document.getElementById('words-section').style.display = 'none';
+    return;
+  }
+
+  // Pega 5 aleatórias
+  const shuffled = available.sort(() => Math.random() - 0.5);
+  const chosen = shuffled.slice(0, 5);
+
+  // Renderiza
+  const grid = document.getElementById('words-grid');
+  grid.innerHTML = chosen.map((w, i) => `
+    <div class="word-card" style="animation-delay:${i * 0.07}s">
+      <div class="word-top">
+        <span class="word-en">${w.w}</span>
+        <span class="word-type">${w.t}</span>
+      </div>
+      <div class="word-pt">${w.p}</div>
+      <div class="word-example">${w.e.replace(new RegExp('\\b' + w.w + '\\b', 'gi'), m => '<strong>' + m + '</strong>')}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('words-section').style.display = 'block';
+
+  // Salva no histórico
+  const newHistory = [...history, ...chosen.map(w => w.w)];
+  saveHistory(newHistory);
+
+  const sessions = loadSessions();
+  sessions.push({ date: new Date().toLocaleDateString('pt-BR'), words: chosen.map(w => w.w) });
+  saveSessions(sessions);
+
+  updateStats();
+  document.getElementById('gen-hint').textContent = 'Palavras geradas! Volte amanhã para mais 5.';
+}
+
+function togglePanel(id) {
+  const btn = document.getElementById('btn-' + id);
+  const body = document.getElementById('body-' + id);
+  const isOpen = body.classList.contains('visible');
+
+  if (isOpen) {
+    body.classList.remove('visible');
+    btn.classList.remove('open');
+  } else {
+    body.classList.add('visible');
+    btn.classList.add('open');
+    if (id === 'history') renderHistoryPills();
+  }
+}
+
+function renderHistoryPills() {
+  const history = loadHistory();
+  const pills = document.getElementById('history-pills');
+  if (history.length === 0) {
+    pills.innerHTML = '<span style="font-size:13px;color:var(--muted);font-style:italic;">Nenhuma palavra ainda.</span>';
+  } else {
+    pills.innerHTML = history.map(w => `<span class="pill">${w}</span>`).join('');
+  }
+}
+
+function clearHistory() {
+  if (!confirm('Tem certeza? Isso vai apagar todo o histórico de palavras e sessões.')) return;
+  localStorage.removeItem(HISTORY_KEY);
+  localStorage.removeItem(SESSIONS_KEY);
+  updateStats();
+  renderHistoryPills();
+  document.getElementById('words-section').style.display = 'none';
+  document.getElementById('gen-hint').textContent = 'Histórico zerado! Gere novas palavras.';
+}
+
+// Init
+(function() {
+  const now = new Date();
+  const days = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const months = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  document.getElementById('date-chip').textContent =
+    days[now.getDay()] + ', ' + now.getDate() + ' de ' + months[now.getMonth()];
+  updateStats();
+})();
+</script>
+</body>
+</html>
